@@ -7,13 +7,13 @@
 ---
 
 <div align="center">
-  <!-- Replace this with a real screenshot of the app -->
-  <img src="docs/screenshots/playlist-download.png" alt="Playlist Download State" onerror="this.src='https://placehold.co/800x400/1e1e1e/ececec.png?text=Playlist+Download+State'"/>
+  <!-- Second screenshot showing the options panel or a playlist downloading -->
+  <img src="docs/screenshots/hero-dark.png" alt="App Interface Dark Mode" onerror="this.src='https://placehold.co/1000x550/1e1e1e/ececec.png?text=App+Screenshot+Here'"/>
 </div>
 
 <div align="center">
-  <!-- Second screenshot showing the options panel or a playlist downloading -->
-  <img src="docs/screenshots/hero-dark.png" alt="App Interface Dark Mode" onerror="this.src='https://placehold.co/1000x550/1e1e1e/ececec.png?text=App+Screenshot+Here'"/>
+  <!-- Replace this with a real screenshot of the app -->
+  <img src="docs/screenshots/playlist-download.png" alt="Playlist Download State" onerror="this.src='https://placehold.co/800x400/1e1e1e/ececec.png?text=Playlist+Download+State'"/>
 </div>
 
 ---
