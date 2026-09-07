@@ -16,7 +16,7 @@
 
 <div align="center">
   <!-- Replace this with a real screenshot of the app -->
-  <img src="docs/screenshots/hero-dark.png" alt="App Interface Dark Mode" onerror="this.src='https://placehold.co/1000x550/1e1e1e/ececec.png?text=App+Screenshot+Here'"/>
+  <img src="docs/screenshots/playlist-download.png" alt="Playlist Download State" onerror="this.src='https://placehold.co/800x400/1e1e1e/ececec.png?text=Playlist+Download+State'"/>
 </div>
 
 ## Overview
@@ -36,7 +36,7 @@ As a Senior UX Designer, I treated this tool as a product exercise. The primary 
 
 <div align="center">
   <!-- Second screenshot showing the options panel or a playlist downloading -->
-  <img src="docs/screenshots/playlist-download.png" alt="Playlist Download State" onerror="this.src='https://placehold.co/800x400/1e1e1e/ececec.png?text=Playlist+Download+State'"/>
+  <img src="docs/screenshots/hero-dark.png" alt="App Interface Dark Mode" onerror="this.src='https://placehold.co/1000x550/1e1e1e/ececec.png?text=App+Screenshot+Here'"/>
 </div>
 
 ---
