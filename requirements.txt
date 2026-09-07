@@ -1,0 +1,6 @@
+yt-dlp
+rich
+platformdirs
+flask
+google-genai
+browser-cookie3

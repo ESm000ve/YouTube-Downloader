@@ -1,0 +1,49 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- OS junk ---
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# --- Editor/IDE ---
+.vscode/
+.idea/
+
+# --- App-generated data (never commit downloaded media or personal config) ---
+.download_archive.txt
+history.json
+temp_subs/
+downloads/
+*.info.json
+
+# Downloaded media of any kind should never be tracked, wherever it lands
+*.mp4
+*.mkv
+*.webm
+*.avi
+*.mov
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.aac
+
+# Any folder of downloaded content living inside the project root
+# (yt-dlp organizes downloads into per-channel/per-playlist folders,
+# so this is a safety net in addition to the extension rules above)
+/Flossy_Carter_Songs/
+/jawed/
+
+# Unrelated local reference material that isn't part of this app
+/Skills/

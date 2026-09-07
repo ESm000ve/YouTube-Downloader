@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Downloader</title>
+    <!-- Google Fonts: Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="description" content="A premium Material Design 3 YouTube video and playlist downloader with AI summarization.">
+</head>
+<body class="m-body">
+    <div class="m-app-container">
+        <header class="m-top-app-bar" id="app-header">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="app-logo">
+            </div>
+            <div class="header-actions" style="display: flex; gap: 8px; align-items: center;">
+                <!-- Theme Toggle moved to Header -->
+                <div class="m-segmented-btn" id="theme-toggle" style="height: 40px; border-radius: 20px;">
+                    <input type="radio" name="theme" id="theme-light-header" value="light">
+                    <label for="theme-light-header" title="Light Theme"><i class="fa-solid fa-sun"></i></label>
+                    <input type="radio" name="theme" id="theme-system-header" value="system" checked>
+                    <label for="theme-system-header" title="System Theme"><i class="fa-solid fa-circle-half-stroke"></i></label>
+                    <input type="radio" name="theme" id="theme-dark-header" value="dark">
+                    <label for="theme-dark-header" title="Dark Theme"><i class="fa-solid fa-moon"></i></label>
+                </div>
+                <button id="settings-btn" class="m-icon-btn m-elevation-1" title="Settings" style="background: var(--m3-surface-container-high); border-radius: 12px;"><i class="fa-solid fa-sliders"></i></button>
+            </div>
+        </header>
+
+        <main class="m-main-layout">
+            <!-- Full width URL Input Section -->
+            <section class="m-input-section m-input-action-row" style="background: var(--m3-surface-container-low); padding: 24px; border-radius: 16px; border: 1px solid var(--m3-outline-variant);">
+                <div class="m-input-field-row">
+                    <div class="m-text-field-container">
+                        <div class="m-text-field" id="url-field-wrapper">
+                            <input type="url" id="url-input" placeholder="" autocomplete="off">
+                            <label for="url-input">YouTube or Playlist URL</label>
+                        </div>
+                    </div>
+                    <button id="fetch-btn" class="m-btn m-btn-filled m-btn-large">
+                        <i class="fa-solid fa-search"></i> Fetch
+                    </button>
+                </div>
+                <div class="m-support-text-container" style="margin-bottom: 16px;">
+                    <div class="m-helper-text">Supports videos, playlists, and channels</div>
+                    <div id="error-message" class="m-error-text hidden"></div>
+                </div>
+                
+                <!-- Format and Quality controls moved up for immediate access -->
+                <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                    <div class="m-form-row" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+                        <div class="m-segmented-btn">
+                            <input type="radio" name="format" id="fmt-video" value="video" checked>
+                            <label for="fmt-video"><i class="fa-solid fa-video"></i> Video</label>
+
+                            <input type="radio" name="format" id="fmt-audio" value="audio">
+                            <label for="fmt-audio"><i class="fa-solid fa-music"></i> Audio</label>
+                        </div>
+                    </div>
+
+                    <div id="quality-row" class="m-form-row" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+                        <div class="m-select-wrapper" style="height: 44px; border-radius: 22px; border-bottom: none; border: 1px solid var(--m3-outline); background: transparent;">
+                            <select id="quality-select" style="padding: 0 40px 0 16px; height: 100%;">
+                                <option value="best">Quality: Best Available</option>
+                                <option value="4k">Quality: 4K (2160p)</option>
+                                <option value="1080" selected>Quality: 1080p</option>
+                                <option value="720">Quality: 720p</option>
+                                <option value="480">Quality: 480p</option>
+                                <option value="360">Quality: 360p</option>
+                            </select>
+                            <label style="display:none;">Quality</label>
+                            <i class="fa-solid fa-chevron-down m-select-icon"></i>
+                        </div>
+                    </div>
+
+                    <div id="audio-fmt-row" class="m-form-row hidden" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+                        <div class="m-select-wrapper" style="height: 44px; border-radius: 22px; border-bottom: none; border: 1px solid var(--m3-outline); background: transparent;">
+                            <select id="audio-fmt-select" style="padding: 0 40px 0 16px; height: 100%;">
+                                <option value="mp3">MP3</option>
+                                <option value="m4a">M4A</option>
+                                <option value="wav">WAV</option>
+                            </select>
+                            <label style="display:none;">Audio Format</label>
+                            <i class="fa-solid fa-chevron-down m-select-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Spinner -->
+            <div id="loading" class="m-loading-container hidden">
+                <div class="m-spinner"></div>
+                <p class="m-body-medium">Fetching info...</p>
+            </div>
+
+            <!-- Two-column responsive grid -->
+            <div class="m-grid-layout">
+                <div class="m-grid-column-left">
+                    <!-- Empty State -->
+                    <div id="empty-state" class="m-empty-state">
+                        <i class="fa-solid fa-link" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <h3 class="m-title-medium" style="margin-bottom: 8px;">Waiting for URL</h3>
+                        <p class="m-body-medium" style="max-width: 300px;">Paste a YouTube video or playlist link above to fetch details and start downloading.</p>
+                    </div>
+
+                    <!-- Preview Section -->
+                    <section id="preview-section" class="m-surface-card m-elevation-1 hidden">
+                        <div class="video-card">
+                            <div class="thumbnail-container">
+                                <img id="video-thumbnail" src="" alt="Thumbnail">
+                                <div class="m-duration-badge-container">
+                                    <span id="video-duration" class="m-label-medium"></span>
+                                </div>
+                            </div>
+                            <div class="video-details">
+                                <h2 id="video-title" class="m-title-medium">Video Title</h2>
+                                <p id="video-author" class="m-body-medium m-text-secondary">Channel Name</p>
+                                <div class="meta-tags">
+                                    <span id="video-views" class="m-tag m-label-small"></span>
+                                    <span id="video-date" class="m-tag m-label-small"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- AI Description (auto-generated for single videos) -->
+                        <div id="ai-describe-container" class="hidden" style="padding: 0 16px 16px 16px;">
+                            <div style="padding: 12px 16px; background: var(--m3-surface-container-high); border-radius: 12px; border-left: 3px solid var(--m3-tertiary);">
+                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                    <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 12px; color: var(--m3-tertiary);"></i>
+                                    <span class="m-label-small" style="color: var(--m3-tertiary); font-weight: 500;">AI Insight</span>
+                                </div>
+                                <p id="ai-describe-text" class="m-body-medium" style="margin: 0; line-height: 1.5; color: var(--m3-on-surface);"></p>
+                            </div>
+                        </div>
+                        
+                        <div style="padding: 0 16px 16px 16px; display: flex; justify-content: flex-end;">
+                            <button id="btn-generate-article" class="m-btn m-btn-tonal m-btn-small hidden">
+                                <i class="fa-solid fa-file-lines"></i> Generate Study Guide
+                            </button>
+                        </div>
+                    </section>
+                    
+                    <div id="article-container" class="hidden m-surface-card m-elevation-1" style="margin-top: 16px; padding: 16px; border-left: 4px solid var(--m3-tertiary);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h3 class="m-title-medium" style="color: var(--m3-tertiary);"><i class="fa-solid fa-book-open"></i> AI Study Guide</h3>
+                            <button id="btn-close-article" class="m-btn m-btn-icon"><i class="fa-solid fa-times"></i></button>
+                        </div>
+                        <div id="article-content" class="m-body-medium" style="max-height: 300px; overflow-y: auto; white-space: pre-wrap; font-family: inherit;"></div>
+                    </div>
+
+                    <!-- Playlist Details -->
+                    <div id="playlist-section" class="m-surface-card m-elevation-2 hidden" style="margin-top: 24px;">
+                        <div class="m-card-header" style="align-items: center;">
+                            <h3 class="m-title-small"><i class="fa-solid fa-list-ul"></i> Playlist Content</h3>
+                            <div style="display: flex; gap: 12px; align-items: center;">
+                                <button type="button" id="btn-summarize" class="m-btn m-btn-text" title="Summarize Playlist with AI" style="color: var(--m3-primary);">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI Summary
+                                </button>
+                                <span id="playlist-count-badge" class="m-badge">0 items</span>
+                            </div>
+                        </div>
+
+                        <!-- Summary Container -->
+                        <div id="summary-container" class="hidden" style="margin: 0 16px 16px 16px; padding: 16px; background: var(--m3-surface-container-high); border-radius: 12px; border-left: 3px solid var(--m3-tertiary);">
+                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                                <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 12px; color: var(--m3-tertiary);"></i>
+                                <span class="m-label-small" style="color: var(--m3-tertiary); font-weight: 500;">AI Summary</span>
+                            </div>
+                            <div id="summary-content" class="m-body-medium" style="line-height: 1.5;"></div>
+                        </div>
+
+                        <div class="m-card-controls">
+                            <div class="selection-buttons">
+                                <button type="button" id="btn-select-all" class="m-btn m-btn-text">Select All</button>
+                                <button type="button" id="btn-select-none" class="m-btn m-btn-text">Select None</button>
+                            </div>
+                            <div class="m-label-medium">
+                                <span id="selected-count" style="font-weight: 700; font-size: 14px;">0</span> selected
+                            </div>
+                        </div>
+
+                        <div id="playlist-items-container" class="playlist-items">
+                            <!-- Items injected here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Active Downloads -->
+                    <section id="downloads-section" class="m-surface-card m-elevation-1 downloads-section hidden" style="margin-top: 24px;">
+                        <h3 class="m-title-small" style="padding: 16px; border-bottom: 1px solid var(--m3-outline-variant);">Active Downloads</h3>
+                        <div id="downloads-list" class="downloads-list p-md">
+                            <!-- Download items will be injected here -->
+                        </div>
+                    </section>
+
+                    <!-- Download History -->
+                    <section id="history-section" class="m-surface-card m-elevation-1 hidden" style="margin-top: 24px;">
+                        <div class="m-card-header" style="padding: 8px 16px;">
+                            <h3 class="m-title-small" style="margin: 0;">Download History</h3>
+                            <button id="clear-history-btn" class="m-btn m-btn-text m-label-medium">Clear</button>
+                        </div>
+                        <div id="history-list" class="playlist-items p-md" style="max-height: 300px;">
+                            <!-- History items injected here -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Column: Settings Panel -->
+                <div class="m-grid-column-right">
+                    <div class="m-surface-card m-elevation-3 options-panel" style="border: 1px solid var(--m3-outline-variant);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <h3 class="m-title-small m-text-secondary panel-title">Download Options</h3>
+                        </div>
+
+                        <!-- Presets -->
+                        <div class="m-form-row">
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <div class="m-select-wrapper" style="flex: 1; min-height: 48px; border-radius: 4px;">
+                                    <select id="preset-select">
+                                        <option value="Default">Default</option>
+                                    </select>
+                                    <label style="top: 4px;">Preset</label>
+                                    <i class="fa-solid fa-chevron-down m-select-icon"></i>
+                                </div>
+                                <button type="button" id="btn-save-preset" class="m-icon-btn m-elevation-1" title="Save as Preset" style="background: var(--m3-surface-container-high); border-radius: 8px; width: 48px; height: 48px;"><i class="fa-solid fa-floppy-disk"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="m-form-row">
+                            <div class="m-text-field m-text-field-with-trailing-icon" style="flex: 1;">
+                                <input type="text" id="dest-input" value="." readonly title="Current Output Directory">
+                                <label for="dest-input">Destination</label>
+                                <button type="button" id="btn-browse" class="m-icon-btn m-trailing-btn" title="Browse..."><i class="fa-solid fa-folder-open"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Format and Quality controls moved to top section -->
+
+                        <div class="advanced-options">
+                            <details class="m-details">
+                                <summary class="m-label-large">Advanced Options</summary>
+                                <div class="m-details-content" style="display: flex; flex-direction: column; gap: 12px;">
+                                    <label class="m-checkbox">
+                                        <input type="checkbox" id="chk-playlist-folder" checked>
+                                        <span class="m-checkmark"></span>
+                                        <span class="m-checkbox-label m-body-medium">Create Subfolder for Playlist</span>
+                                    </label>
+
+                                    <label class="m-checkbox">
+                                        <input type="checkbox" id="chk-transcript">
+                                        <span class="m-checkmark"></span>
+                                        <span class="m-checkbox-label m-body-medium">Download Transcript</span>
+                                    </label>
+
+                                    <label class="m-checkbox">
+                                        <input type="checkbox" id="chk-subs">
+                                        <span class="m-checkmark"></span>
+                                        <span class="m-checkbox-label m-body-medium">Embed Subtitles in Video</span>
+                                    </label>
+
+                                    <!-- Language Dropdown (shared by transcript + subtitles) -->
+                                    <div id="subs-lang-container" class="hidden" style="margin-left: 32px;">
+                                        <div class="m-select-wrapper" style="min-height: 44px;">
+                                            <select id="subs-lang-input">
+                                                <option value="en" selected>English</option>
+                                                <option value="es">Spanish</option>
+                                                <option value="zh">Chinese</option>
+                                                <option value="fr">French</option>
+                                                <option value="it">Italian</option>
+                                                <option value="pt">Portuguese</option>
+                                                <option value="ja">Japanese</option>
+                                            </select>
+                                            <label>Language</label>
+                                            <i class="fa-solid fa-chevron-down m-select-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <label class="m-checkbox">
+                                        <input type="checkbox" id="chk-thumb" checked>
+                                        <span class="m-checkmark"></span>
+                                        <span class="m-checkbox-label m-body-medium">Save Thumbnail</span>
+                                    </label>
+
+                                    <label class="m-checkbox">
+                                        <input type="checkbox" id="chk-meta" checked>
+                                        <span class="m-checkmark"></span>
+                                        <span class="m-checkbox-label m-body-medium">Write Metadata</span>
+                                    </label>
+
+                                    <label class="m-checkbox">
+                                        <input type="checkbox" id="chk-embed-thumb">
+                                        <span class="m-checkmark"></span>
+                                        <span class="m-checkbox-label m-body-medium">Embed Thumbnail in File</span>
+                                    </label>
+
+                                    <!-- AI Features Toggle moved outside details -->
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- AI Features Toggle (Elevated) -->
+                        <div class="m-surface-card m-elevation-1" style="margin-top: 24px; padding: 12px 16px; border: 1px solid var(--m3-tertiary); background: var(--m3-surface-container); border-radius: 12px;">
+                            <label class="m-checkbox" style="width: 100%; justify-content: space-between; padding: 0;">
+                                <div style="display: flex; flex-direction: column; gap: 2px;">
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--m3-tertiary);"></i>
+                                        <span class="m-label-large" style="color: var(--m3-tertiary); font-weight: 600;">AI Summaries</span>
+                                    </div>
+                                    <span class="m-body-small m-text-secondary">Auto-summarize content</span>
+                                </div>
+                                <input type="checkbox" id="chk-ai-insights" checked>
+                            </label>
+                            
+                            <hr style="border: 0; border-top: 1px solid var(--m3-outline-variant); margin: 12px 0;">
+                            
+                            <label class="m-checkbox" style="width: 100%; justify-content: space-between; padding: 0;">
+                                <div style="display: flex; flex-direction: column; gap: 2px;">
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <i class="fa-solid fa-file-signature" style="color: var(--m3-tertiary);"></i>
+                                        <span class="m-label-large" style="color: var(--m3-tertiary); font-weight: 600;">AI Smart Rename</span>
+                                    </div>
+                                    <span class="m-body-small m-text-secondary">Clean messy filenames automatically</span>
+                                </div>
+                                <input type="checkbox" id="chk-ai-rename" checked>
+                            </label>
+                        </div>
+
+                        <button id="download-btn" class="m-btn m-btn-primary m-btn-large" style="width: 100%; margin-top: 16px;">
+                            <i class="fa-solid fa-download"></i> Start Download
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content m-surface-card m-elevation-3">
+            <div class="modal-header">
+                <h2 class="m-title-large">Settings</h2>
+                <button class="m-icon-btn close-btn">&times;</button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="m-text-field">
+                    <input type="text" id="setting-output-dir" placeholder="">
+                    <label>Default Download Directory</label>
+                </div>
+                <div class="m-text-field">
+                    <input type="password" id="setting-gemini-key" placeholder="">
+                    <label>Gemini API Key (for AI Summaries)</label>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top:24px; text-align:right;">
+                <button id="save-settings-btn" class="m-btn m-btn-filled">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
