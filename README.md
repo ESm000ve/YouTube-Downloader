@@ -2,14 +2,6 @@
   <img src="static/logo.png" alt="YouTube Downloader Logo" width="120" />
 
   <h1>YouTube Downloader</h1>
-  <p><strong>A premium Material Design 3 video and audio downloader built on yt-dlp.</strong></p>
-
-  <p>
-    <a href="#features">Features</a> •
-    <a href="#the-ux-case-study">UX Case Study</a> •
-    <a href="#installation">Installation</a> •
-    <a href="#architecture">Architecture</a>
-  </p>
 </div>
 
 ---
