@@ -2,7 +2,32 @@ import yt_dlp
 import os
 import shutil
 import subprocess
+import logging
 from utils import sanitize_filename, create_directory
+
+
+class QuietLogger:
+    """
+    A logger that routes all yt-dlp messages through Python's standard logging
+    instead of writing directly to stderr/stdout.
+    This prevents OSError [Errno 22] on Windows when Flask redirects streams.
+    """
+    def debug(self, msg):
+        # yt-dlp prefixes debug-level prints with '[debug] '
+        if msg.startswith('[debug] '):
+            logging.debug(msg)
+        else:
+            logging.info(msg)
+
+    def info(self, msg):
+        logging.info(msg)
+
+    def warning(self, msg):
+        logging.warning(msg)
+
+    def error(self, msg):
+        logging.error(msg)
+
 
 _cached_ffmpeg_path = None
 
@@ -86,12 +111,16 @@ def fetch_info(url, opts):
     """
     Fetches video or playlist information without downloading.
     """
+    # Always inject the quiet logger so yt-dlp never writes directly to stderr,
+    # which causes OSError on Windows under Flask due to encoding issues.
+    opts = dict(opts)
+    opts.setdefault('logger', QuietLogger())
     with yt_dlp.YoutubeDL(opts) as ydl:
         try:
             info = ydl.extract_info(url, download=False)
             return info
         except Exception as e:
-            print(f"Error fetching info: {e}")
+            logging.error(f"Error fetching info: {e}")
             return None
 
 def get_available_formats(url, cookies_path=None, browser=None):
@@ -101,10 +130,18 @@ def get_available_formats(url, cookies_path=None, browser=None):
     opts = {
         'quiet': True,
         'no_warnings': True,
-        'noplaylist': True 
+        'noplaylist': True,
+        'logger': QuietLogger(),
+        'http_headers': {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-us,en;q=0.5',
+            'Sec-Fetch-Mode': 'navigate',
+        },
     }
     if cookies_path: opts['cookiefile'] = cookies_path
     if browser: opts['cookiesfrombrowser'] = (browser, )
+    opts['logger'] = QuietLogger()
 
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
@@ -187,7 +224,7 @@ def build_ydl_opts(format_type='video', quality='1080', audio_format='mp3', cook
         'format_sort': ['res', 'fps', 'vcodec:vp9.2', 'vcodec', 'acodec'], # Better quality sorting
         # Browser impersonation to bypass YouTube 403 bot-detection
         'http_headers': {
-            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
             'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
             'Accept-Language': 'en-us,en;q=0.5',
             'Sec-Fetch-Mode': 'navigate',
@@ -204,6 +241,9 @@ def build_ydl_opts(format_type='video', quality='1080', audio_format='mp3', cook
         # Use node.js to solve YouTube's JS n-challenge (required for web client DASH streams)
         'js_runtimes': {'node': {}},
         'remote_components': {'ejs': {'source': 'github'}},
+        # Route all yt-dlp messages through Python logging to prevent
+        # OSError on Windows when Flask redirects console streams.
+        'logger': QuietLogger(),
     }
     
     if not is_single_video:
@@ -228,10 +268,6 @@ def build_ydl_opts(format_type='video', quality='1080', audio_format='mp3', cook
         opts['cookiefile'] = cookies_path
     elif browser:
         opts['cookiesfrombrowser'] = (browser, )
-    else:
-        # Default to Chrome cookies since most users on Mac have Chrome.
-        # This allows the 'web' client to fetch the best separate audio/video streams.
-        opts['cookiesfrombrowser'] = ('chrome', )
 
     # Archive / Duplicates
     if download_archive:

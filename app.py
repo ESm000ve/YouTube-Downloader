@@ -7,7 +7,7 @@ import queue
 
 # Import existing modules
 import config
-from downloader import fetch_info, build_ydl_opts, download_with_hooks, get_available_formats
+from downloader import fetch_info, build_ydl_opts, download_with_hooks, get_available_formats, QuietLogger
 
 app = Flask(__name__)
 
@@ -84,7 +84,23 @@ def get_info():
     url = data.get('url')
     auth_config = data.get('auth', {})
 
-    opts = {'extract_flat': True, 'quiet': True}
+    # Construct opts for info fetching.
+    # NOTE: Do NOT force 'web'/'mweb' player_client here — those require browser
+    # cookies + a JS runtime. Without them yt-dlp only gets storyboard images
+    # and raises "Requested format is not available". Let yt-dlp pick clients
+    # automatically (it uses tv_embedded + others that work without auth).
+    opts = {
+        'extract_flat': True,
+        'quiet': True,
+        'no_warnings': True,
+        'logger': QuietLogger(),
+        'http_headers': {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-us,en;q=0.5',
+            'Sec-Fetch-Mode': 'navigate',
+        },
+    }
 
     # Handle Auth
     if auth_config.get('method') == 'cookies_txt':

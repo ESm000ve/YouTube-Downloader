@@ -29,8 +29,6 @@ This isn't just a wrapper—it's a complete, modern web application that bridges
 
 ## The UX Case Study
 
-> **Read the full design teardown:** [From CLI to Full-Stack: Designing a YouTube Downloader That Actually Works](yt-downloader-case-study.md)
-
 As a Senior UX Designer, I treated this tool as a product exercise. The primary goals were to solve issues regarding:
 1. **The Feedback Loop:** Progress bars, real-time download speeds, and parsing statuses via Server-Sent Events (SSE). 
 2. **Persistent Settings:** Format, quality, destination, and authentication persist locally without a database overhead.
