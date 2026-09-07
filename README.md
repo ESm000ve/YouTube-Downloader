@@ -19,21 +19,6 @@
   <img src="docs/screenshots/playlist-download.png" alt="Playlist Download State" onerror="this.src='https://placehold.co/800x400/1e1e1e/ececec.png?text=Playlist+Download+State'"/>
 </div>
 
-## Overview
-
-I designed and built this tool because I needed a robust YouTube downloader that didn't feel like a terminal incantation. What started as "I'll add a simple interface" turned into a full redesign of the download experience with a focus on real-time feedback, persistent configurations, and intuitive Material Design 3 aesthetics.
-
-This isn't just a wrapper—it's a complete, modern web application that bridges the power of Python's `yt-dlp` and `FFmpeg` with a responsive, progressive disclosure interface. 
-
----
-
-## The UX Case Study
-
-As a Senior UX Designer, I treated this tool as a product exercise. The primary goals were to solve issues regarding:
-1. **The Feedback Loop:** Progress bars, real-time download speeds, and parsing statuses via Server-Sent Events (SSE). 
-2. **Persistent Settings:** Format, quality, destination, and authentication persist locally without a database overhead.
-3. **Approachable Complexity:** Bringing advanced options like embedding subtitles, AI summarization, and playlist filtering out of CLI flags and into a humane interface.
-
 <div align="center">
   <!-- Second screenshot showing the options panel or a playlist downloading -->
   <img src="docs/screenshots/hero-dark.png" alt="App Interface Dark Mode" onerror="this.src='https://placehold.co/1000x550/1e1e1e/ececec.png?text=App+Screenshot+Here'"/>
