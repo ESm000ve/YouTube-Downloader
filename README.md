@@ -36,6 +36,15 @@
 
 ---
 
+## Design System & Information Architecture
+
+- **Design System (Material 3)**: Implements M3 principles including a tonal color system built around surface elevation, clear component hierarchy, and responsive motion principles.
+- **Information Architecture**: Structured around a progressive, two-column responsive grid:
+  - **Left Column**: Real-time context containing video previews, dynamic playlist details, active download progress, and history.
+  - **Right Column**: Persistent configuration panel holding the destination path, format/quality selectors, and advanced options, ensuring users never lose track of their settings while dealing with downloads.
+
+---
+
 ## Installation 
 
 ### Prerequisites
